@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sakramente-Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f1ec;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:1.5rem 1rem}
+#app{width:100%;max-width:640px}
+.c-info{--bc:#2563eb;--bl:#dbeafe;--bt:#1e40af;--bd:#93c5fd}
+.c-warning{--bc:#d97706;--bl:#fef3c7;--bt:#92400e;--bd:#fcd34d}
+.c-success{--bc:#16a34a;--bl:#dcfce7;--bt:#14532d;--bd:#86efac}
+.c-danger{--bc:#dc2626;--bl:#fee2e2;--bt:#7f1d1d;--bd:#fca5a5}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:5px;font-size:12px;font-weight:600;background:var(--bl);color:var(--bt)}
+.progress-bar{height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;margin-top:7px}
+.progress-fill{height:100%;background:var(--bc);border-radius:3px;transition:width .4s ease}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.stat{background:#fff;border-radius:10px;padding:9px;text-align:center;border:1px solid #e2e8f0}
+.stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#94a3b8;margin-bottom:2px}
+.stat-val{font-size:22px;font-weight:700;color:#1e293b}
+.stat-val.streak-hot{color:#ef4444}
+.stat-val.extra{color:var(--bc)}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:1.25rem;margin-bottom:.75rem}
+.question{font-size:16px;font-weight:600;color:#1e293b;line-height:1.5;margin-bottom:1rem}
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.ans-btn{text-align:left;padding:11px 13px;border-radius:9px;border:1.5px solid #e2e8f0;background:#f8fafc;color:#334155;font-size:14px;cursor:pointer;line-height:1.45;transition:border-color .15s,background .15s;font-family:inherit;width:100%}
+.ans-btn:hover:not([disabled]){border-color:#94a3b8;background:#f1f5f9}
+.ans-btn.correct{border-color:#16a34a;background:#dcfce7;color:#14532d;cursor:default}
+.ans-btn.wrong{border-color:#dc2626;background:#fee2e2;color:#7f1d1d;cursor:default}
+.ans-btn.dimmed{border-color:#e2e8f0;background:#fff;color:#94a3b8;cursor:default}
+.feedback{font-size:14px;margin-bottom:.75rem;padding:9px 13px;border-radius:8px}
+.feedback.ok{background:#dcfce7;color:#14532d;border:1px solid #86efac}
+.feedback.bad{background:#fee2e2;color:#7f1d1d;border:1px solid #fca5a5}
+.feedback.streak{background:var(--bl);color:var(--bt);border:1px solid var(--bd);font-weight:600}
+.btn-next{width:100%;padding:12px;border-radius:9px;border:2px solid var(--bc);color:var(--bt);background:var(--bl);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .15s}
+.btn-next:hover{opacity:.85}
+.oq-note{font-size:12px;color:#64748b;margin-bottom:.75rem;padding:8px 12px;background:#f8fafc;border-radius:7px;border:1px solid #e2e8f0}
+.oq-label{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--bl);color:var(--bt);margin-bottom:6px}
+.oq-q{font-size:15px;font-weight:600;color:#1e293b;line-height:1.5;margin-bottom:.6rem}
+textarea{width:100%;min-height:90px;padding:10px;border-radius:8px;border:1.5px solid #e2e8f0;font-size:14px;font-family:inherit;color:#334155;background:#f8fafc;resize:vertical;line-height:1.5}
+textarea:focus{outline:none;border-color:var(--bc)}
+.score-big{text-align:center;padding:1.5rem;border-radius:14px;margin-bottom:1rem;border:2px solid var(--bd);background:var(--bl)}
+.score-num{font-size:52px;font-weight:800;color:var(--bc);line-height:1}
+.score-sub{font-size:13px;color:var(--bt);margin:.4rem 0}
+.score-msg{font-size:16px;font-weight:600;color:var(--bt)}
+.block-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.5rem}
+.block-sum{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;text-align:center}
+.block-sum-icon{font-size:22px;margin-bottom:3px}
+.block-sum-name{font-size:11px;color:#64748b}
+.block-sum-pts{font-size:20px;font-weight:700;color:#1e293b}
+.block-sum-x{font-size:12px;color:#d97706}
+.section-title{font-size:15px;font-weight:700;color:#1e293b;margin:1.25rem 0 .75rem;padding-top:1rem;border-top:1px solid #e2e8f0}
+.ans-review{background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:10px 13px;margin-bottom:6px}
+.ans-review-q{font-size:13px;font-weight:600;color:#1e293b;margin-bottom:4px}
+.ans-review-ok{font-size:13px;color:#16a34a}
+.ans-review-wrong{font-size:12px;color:#dc2626;margin-top:3px}
+.oq-review{border:1px solid #e2e8f0;border-radius:9px;overflow:hidden;margin-bottom:6px}
+.oq-row{padding:10px 13px}
+.oq-row+.oq-row{border-top:1px solid #e2e8f0}
+.oq-row-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--bt);background:var(--bl);display:inline-block;padding:1px 7px;border-radius:3px;margin-bottom:4px}
+.oq-row-q{font-size:12px;color:#64748b;margin-bottom:3px}
+.oq-row-a{font-size:13px;color:#334155}
+.btn-restart{width:100%;padding:12px;border-radius:9px;border:1.5px solid #e2e8f0;color:#334155;background:#f8fafc;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:.5rem;transition:background .15s}
+.btn-restart:hover{background:#e2e8f0}
+.header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var BL = [
+  {
+    t: 'Taufe', c: 'info', em: '\u{1F4A7}',
+    oqs: [
+      'Würdest du dein Kind taufen lassen – warum oder warum nicht?',
+      'Welches Symbol der Taufe findest du am bedeutsamsten und warum?'
+    ],
+    qs: [
+      { q: 'Was bedeutet das Wort Taufe?',
+        a: ['Lateinisch für reinigen', 'Griechisch für eintauchen oder untertauchen', 'Hebräisch für segnen', 'Arabisch für beten'], k: 1 },
+      { q: 'Was sagt der Priester bei der Taufe?',
+        a: ['Sei gesegnet im Namen Gottes', 'Du bist ein Kind Gottes', 'Ich taufe dich im Namen des Vaters, des Sohnes und des Heiligen Geistes', 'Ich taufe dich im Namen Jesu Christi'], k: 2 },
+      { q: 'Warum gilt die Taufe als das wichtigste Sakrament?',
+        a: ['Man bekommt dabei eine Kerze', 'Man wird in die Gemeinschaft der Christen aufgenommen und ein Kind Gottes', 'Man wird dabei gesalbt', 'Freunde und Familie können feiern'], k: 1 },
+      { q: 'Wer entscheidet bei der Kindertaufe?',
+        a: ['Das Kind selbst', 'Der Priester', 'Die Paten', 'Die Eltern'], k: 3 },
+      { q: 'Wofür steht das weiße Taufkleid?',
+        a: ['Für die Mitgliedschaft in der Kirche', 'Für das Licht Christi', 'Für Reinheit', 'Für den Heiligen Geist'], k: 2 },
+      { q: 'Was symbolisiert die Taufkerze?',
+        a: ['Die Wärme der Familie', 'Die Heilskraft Gottes', 'Jesus als Licht und Retter', 'Das neue Leben im Wasser'], k: 2 },
+      { q: 'Was symbolisiert das Chrisamöl bei der Taufe?',
+        a: ['Die Reinheit der Seele', 'Die Salbung als Zeichen der Heilskraft Gottes', 'Das Licht Christi', 'Den Bund mit der Kirche'], k: 1 }
+    ]
+  },
+  {
+    t: 'Priesterweihe', c: 'warning', em: '\u2B50',
+    oqs: [
+      'Ist das Zölibat heute noch zeitgemäß – ja oder nein, und warum?',
+      'Sollten auch Frauen die Priesterweihe empfangen dürfen? Begründe deine Meinung.'
+    ],
+    qs: [
+      { q: 'Was ist die Hauptaufgabe eines Priesters?',
+        a: ['Die Kirche zu verwalten', 'Nur Messen zu feiern', 'Mittler zwischen Gott und Mensch – Messen feiern, Sakramente spenden, Glauben verkünden', 'Den Papst zu unterstützen'], k: 2 },
+      { q: 'Was ist die erste Stufe des Weihesakraments?',
+        a: ['Priester', 'Bischof', 'Kardinal', 'Diakon'], k: 3 },
+      { q: 'Was ist die höchste Stufe des Weihesakraments?',
+        a: ['Priester', 'Diakon', 'Bischof', 'Kardinal'], k: 2 },
+      { q: 'Wer spendet die Priesterweihe und wie?',
+        a: ['Der Papst durch Gebet', 'Ein anderer Priester durch Segen', 'Die Gemeinde durch Abstimmung', 'Der Bischof durch Handauflegen'], k: 3 },
+      { q: 'Wie lange gilt die Priesterweihe?',
+        a: ['Für 10 Jahre', 'Bis zur Rente', 'Bis man Bischof wird', 'Ein Leben lang'], k: 3 },
+      { q: 'Was bedeutet das Zölibat?',
+        a: ['Das Gelübde der Armut', 'Das Versprechen, regelmäßig zu beten', 'Man darf nicht heiraten und keinen Sex haben', 'Der Kirche treu zu bleiben'], k: 2 },
+      { q: 'In welcher Reihenfolge verlaufen die drei Stufen des Weihesakraments?',
+        a: ['Priester → Diakon → Bischof', 'Bischof → Priester → Diakon', 'Diakon → Bischof → Priester', 'Diakon → Priester → Bischof'], k: 3 }
+    ]
+  },
+  {
+    t: 'Ehe', c: 'success', em: '\uD83D\uDC8D',
+    oqs: [
+      'Sollte eine Ehe heute noch für immer gelten – oder sollte es einfacher sein, sich zu trennen?',
+      'Was ist für dich wichtiger: standesamtliche oder kirchliche Trauung – oder macht der Unterschied keinen Sinn mehr?'
+    ],
+    qs: [
+      { q: 'Was ist das Jawort in der kirchlichen Ehe?',
+        a: ['Ein privates Versprechen unter Freunden', 'Ein Versprechen, das jederzeit aufgelöst werden kann', 'Ein öffentliches Versprechen vor Gott, das ganze Leben zusammenzubleiben', 'Ein Versprechen nur vor dem Standesamt'], k: 2 },
+      { q: 'Wofür stehen die Eheringe?',
+        a: ['Für Reichtum und Wohlstand', 'Für Liebe, Treue und den Bund fürs Leben', 'Für die Kraft Gottes', 'Für die Kirchengemeinde'], k: 1 },
+      { q: 'Wer spendet das Sakrament der Ehe?',
+        a: ['Der Priester', 'Die Trauzeugen', 'Die Brautleute spenden sich das Sakrament selbst', 'Der Bischof'], k: 2 },
+      { q: 'Warum entscheiden sich Paare für eine kirchliche Trauung?',
+        a: ['Weil es gesetzlich vorgeschrieben ist', 'Weil es schöner aussieht', 'Weil die Ehe nur dort rechtlich gültig ist', 'Weil das Ehepaar bewusst Gottes Segen für ihre Ehe möchte'], k: 3 },
+      { q: 'Welche Rolle spielen die Trauzeugen?',
+        a: ['Sie sprechen das Jawort mit', 'Sie segnen das Paar', 'Sie sind Zeugen des Sakraments vor der Gemeinschaft', 'Sie halten die Eheringe'], k: 2 },
+      { q: 'Was sagt der Unterrichtsstoff über heutige Beziehungsformen?',
+        a: ['Die Kirche akzeptiert alle Formen gleich', 'Es gibt nur eine richtige Form', 'Heute gibt es viele Beziehungsformen – sie müssen aber nicht ein Leben lang gelten', 'Moderne Paare brauchen keine Kirche mehr'], k: 2 },
+      { q: 'Was macht die Ehe zu einem besonderen Sakrament?',
+        a: ['Sie wird vor dem Bischof gefeiert', 'Sie ist das einzige Sakrament ohne Wasser', 'Die Brautleute spenden sich das Sakrament gegenseitig vor Gott und der Gemeinschaft', 'Sie muss jeder empfangen'], k: 2 }
+    ]
+  }
+];
+
+var S = { phase:'q', bi:0, qi:0, sel:null, ans:false, scores:[0,0,0], extra:[0,0,0], streak:0, open:[['',''],['',''],['','']], ua:[[],[],[]] };
+var APP = document.getElementById('app');
+
+function pick(i) {
+  if (S.ans) return;
+  S.sel = i; S.ans = true;
+  var q = BL[S.bi].qs[S.qi];
+  S.ua[S.bi].push(i);
+  if (i === q.k) { S.scores[S.bi]++; S.streak++; if (S.streak % 3 === 0) S.extra[S.bi]++; }
+  else { S.streak = 0; }
+  render();
+}
+
+function goNext() {
+  if (S.qi < BL[S.bi].qs.length - 1) { S.qi++; S.sel = null; S.ans = false; }
+  else { S.phase = 'open'; S.streak = 0; }
+  render();
+}
+
+function saveOA() {
+  var t0 = document.getElementById('ota0'), t1 = document.getElementById('ota1');
+  if (t0) S.open[S.bi][0] = t0.value;
+  if (t1) S.open[S.bi][1] = t1.value;
+}
+
+function fin() {
+  saveOA();
+  if (S.bi < 2) { S.bi++; S.qi = 0; S.sel = null; S.ans = false; S.phase = 'q'; S.streak = 0; }
+  else { S.phase = 'end'; }
+  render();
+}
+
+function redo() {
+  S = { phase:'q', bi:0, qi:0, sel:null, ans:false, scores:[0,0,0], extra:[0,0,0], streak:0, open:[['',''],['',''],['','']], ua:[[],[],[]] };
+  render();
+}
+
+function x(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render() {
+  if (S.phase === 'end') { rEnd(); return; }
+  if (S.phase === 'open') { rOpen(); return; }
+  var b = BL[S.bi], q = b.qs[S.qi], n = b.qs.length;
+  var pct = Math.round(((S.qi + (S.ans ? 1 : 0)) / n) * 100);
+  var bonus = S.ans && S.sel === q.k && S.streak > 0 && S.streak % 3 === 0;
+  var btns = '';
+  for (var i = 0; i < q.a.length; i++) {
+    var cls = 'ans-btn', pre = '';
+    if (S.ans) {
+      if (i === q.k) { cls += ' correct'; pre = '\u2713 '; }
+      else if (i === S.sel) { cls += ' wrong'; pre = '\u2717 '; }
+      else { cls += ' dimmed'; }
+    }
+    btns += '<button class="' + cls + '" onclick="pick(' + i + ')"' + (S.ans ? ' disabled' : '') + '>' + pre + x(q.a[i]) + '</button>';
+  }
+  var fb = '';
+  if (S.ans) {
+    if (bonus) fb = '<div class="feedback streak">\uD83D\uDD25 ' + S.streak + 'er Streak! +1 Extrapunkt verdient!</div>';
+    else if (S.sel === q.k) fb = '<div class="feedback ok">\u2713 Richtig! ' + (S.streak > 1 ? 'Streak: ' + S.streak : 'Weiter so!') + '</div>';
+    else fb = '<div class="feedback bad">\u2717 Leider falsch. Richtig: ' + x(q.a[q.k]) + '</div>';
+  }
+  APP.className = 'c-' + b.c;
+  APP.innerHTML =
+    '<div style="margin-bottom:1.25rem">' +
+      '<div class="header-row">' +
+        '<span class="badge">' + b.em + ' Block ' + (S.bi+1) + '/3 \u00B7 ' + b.t + '</span>' +
+        '<span style="font-size:13px;color:#64748b">Frage ' + (S.qi+1) + ' von ' + n + '</span>' +
+      '</div>' +
+      '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+    '</div>' +
+    '<div class="stats">' +
+      '<div class="stat"><div class="stat-label">Punkte</div><div class="stat-val">' + S.scores[S.bi] + '</div></div>' +
+      '<div class="stat"><div class="stat-label">Extra</div><div class="stat-val extra">+' + S.extra[S.bi] + '</div></div>' +
+      '<div class="stat"><div class="stat-label">Streak</div><div class="stat-val' + (S.streak >= 3 ? ' streak-hot' : '') + '">' + S.streak + (S.streak >= 3 ? ' \uD83D\uDD25' : '') + '</div></div>' +
+    '</div>' +
+    '<div class="card"><div class="question">' + x(q.q) + '</div><div class="answers">' + btns + '</div></div>' +
+    fb +
+    (S.ans ? '<button class="btn-next" onclick="goNext()">' + (S.qi === n-1 ? 'Zu den offenen Fragen' : 'Weiter') + ' \u2192</button>' : '');
+}
+
+function rOpen() {
+  var b = BL[S.bi];
+  var xtra = S.extra[S.bi] > 0 ? ' &middot; <span style="color:var(--bc)">+' + S.extra[S.bi] + ' Extrapunkt' + (S.extra[S.bi] > 1 ? 'e' : '') + '</span>' : '';
+  var nxt = S.bi < 2 ? 'Zu Block ' + (S.bi+2) + ' \u00B7 ' + BL[S.bi+1].t : 'Zum Endergebnis';
+  APP.className = 'c-' + b.c;
+  APP.innerHTML =
+    '<div style="margin-bottom:1.25rem">' +
+      '<div class="header-row">' +
+        '<span class="badge">' + b.em + ' Block ' + (S.bi+1) + '/3 \u00B7 ' + b.t + '</span>' +
+        '<span style="font-size:13px;color:#64748b">Offene Fragen</span>' +
+      '</div>' +
+      '<div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>' +
+    '</div>' +
+    '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:10px 13px;margin-bottom:.75rem;font-size:13px">' +
+      'Blockergebnis: <strong>' + S.scores[S.bi] + ' / 7 Punkte</strong>' + xtra +
+    '</div>' +
+    '<p class="oq-note">\u270F\uFE0F Diese Antworten werden nicht bewertet \u2013 schreibe deine eigene Meinung auf.</p>' +
+    '<div class="card" style="margin-bottom:.75rem">' +
+      '<div class="oq-label">Offene Frage 1</div>' +
+      '<div class="oq-q">' + x(b.oqs[0]) + '</div>' +
+      '<textarea id="ota0" placeholder="Deine Gedanken\u2026">' + x(S.open[S.bi][0]) + '</textarea>' +
+    '</div>' +
+    '<div class="card" style="margin-bottom:1rem">' +
+      '<div class="oq-label">Offene Frage 2</div>' +
+      '<div class="oq-q">' + x(b.oqs[1]) + '</div>' +
+      '<textarea id="ota1" placeholder="Deine Gedanken\u2026">' + x(S.open[S.bi][1]) + '</textarea>' +
+    '</div>' +
+    '<button class="btn-next" onclick="fin()">' + nxt + ' \u2192</button>';
+}
+
+function rEnd() {
+  var base = S.scores[0]+S.scores[1]+S.scores[2];
+  var xtra = S.extra[0]+S.extra[1]+S.extra[2];
+  var tot = base + xtra;
+  var ec, em;
+  if (tot >= 22) { ec='success'; em='Absolut hervorragend! Du bist ein echter Sakramente-Experte!'; }
+  else if (tot >= 17) { ec='success'; em='Sehr gut! Du beherrschst den Stoff wirklich gut.'; }
+  else if (tot >= 13) { ec='info'; em='Gut! Ein paar kleine L\u00FCcken, aber du bist auf dem richtigen Weg.'; }
+  else if (tot >= 9) { ec='warning'; em='Befriedigend. Nochmal in Ruhe durchlesen k\u00F6nnte helfen!'; }
+  else { ec='danger'; em='Da ist noch Luft nach oben \u2013 das \u00DCben lohnt sich!'; }
+  APP.className = 'c-' + ec;
+  var bsum = '';
+  for (var i = 0; i < BL.length; i++) {
+    bsum += '<div class="block-sum"><div class="block-sum-icon">' + BL[i].em + '</div><div class="block-sum-name">' + BL[i].t + '</div><div class="block-sum-pts">' + S.scores[i] + '/7</div><div class="block-sum-x">+' + S.extra[i] + ' Extra</div></div>';
+  }
+  var rev = '';
+  for (var bi = 0; bi < BL.length; bi++) {
+    var b = BL[bi];
+    rev += '<div style="margin-bottom:1.25rem"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span style="font-size:18px">' + b.em + '</span><span style="font-size:14px;font-weight:700;color:var(--bc)">' + b.t + '</span></div>';
+    for (var qi = 0; qi < b.qs.length; qi++) {
+      var q = b.qs[qi], ua = S.ua[bi][qi], ok = ua === q.k;
+      rev += '<div class="ans-review"><div class="ans-review-q">' + x(q.q) + '</div><div class="ans-review-ok">\u2713 ' + x(q.a[q.k]) + '</div>' + (!ok ? '<div class="ans-review-wrong">\u2717 Deine Antwort: ' + (ua !== undefined ? x(q.a[ua]) : '\u2013') + '</div>' : '') + '</div>';
+    }
+    var oqr = '';
+    for (var oi = 0; oi < b.oqs.length; oi++) {
+      var ans = S.open[bi][oi] || '';
+      oqr += '<div class="oq-row"><div class="oq-row-label">Offene Frage ' + (oi+1) + '</div><div class="oq-row-q">' + x(b.oqs[oi]) + '</div><div class="oq-row-a">' + (ans.trim() ? x(ans) : '<em style="color:#94a3b8">Keine Antwort eingegeben</em>') + '</div></div>';
+    }
+    rev += '<div class="oq-review">' + oqr + '</div></div>';
+  }
+  APP.innerHTML =
+    '<div style="text-align:center;padding:1.5rem 0 1rem">' +
+      '<div style="font-size:52px">\uD83C\uDFC6</div>' +
+      '<h2 style="font-size:22px;font-weight:800;color:#1e293b;margin:.5rem 0 .2rem">Quiz abgeschlossen!</h2>' +
+      '<p style="color:#64748b;font-size:13px">Taufe \u00B7 Priesterweihe \u00B7 Ehe</p>' +
+    '</div>' +
+    '<div class="score-big"><div class="score-num">' + tot + '</div><div class="score-sub">' + base + ' / 21 Basispunkte + ' + xtra + ' Extrapunkte</div><div class="score-msg">' + em + '</div></div>' +
+    '<div class="block-grid">' + bsum + '</div>' +
+    '<div class="section-title">\uD83D\uDCCB Alle richtigen Antworten</div>' +
+    rev +
+    '<button class="btn-restart" onclick="redo()">\u21BA Quiz neu starten</button>';
+}
+
+render();
+</script>
+</body>
+</html>
